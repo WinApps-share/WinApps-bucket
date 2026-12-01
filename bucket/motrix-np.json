@@ -1,16 +1,16 @@
 {
-    "version": "2.4.8",
+    "version": "2.5.1",
     "description": "A full-featured download manager.",
     "homepage": "https://motrix.app",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/agalwood/Motrix/releases/download/v2.4.8/Motrix-Setup-2.4.8.exe#/dl.7z",
-            "hash": "b67db0ba78c17eab14121f1421ca00840dc981ea7770a56137a173ba08a38a4a"
+            "url": "https://github.com/agalwood/Motrix/releases/download/v2.5.1/Motrix-Setup-2.5.1.exe#/dl.7z",
+            "hash": "6e5f78190aa44a2ef719a4cb1bcaef45977484a3d709e40c3cdc424e27ac6f5b"
         },
         "arm64": {
-            "url": "https://github.com/agalwood/Motrix/releases/download/v2.4.8/Motrix-Setup-2.4.8-arm64.exe#/dl.7z",
-            "hash": "d0cc5b6515f471ca2dfb89f32eceee08878d4fb4d5936deaeb8f383b4a42f7ec"
+            "url": "https://github.com/agalwood/Motrix/releases/download/v2.5.1/Motrix-Setup-2.5.1-arm64.exe#/dl.7z",
+            "hash": "28644bb59a34cd7f6d880617a12107da11571963a1ef9a4bc45cda79e982eb57"
         }
     },
     "installer": {
