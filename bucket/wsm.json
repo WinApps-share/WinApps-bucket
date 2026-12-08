@@ -5,15 +5,10 @@
     "license": "Apache-2.0",
     "notes": [
         "WSM installs per user to its own location outside Scoop. The macOS runtime is downloaded separately during WSM setup.",
-        "Save your work and stop the macOS runtime in WSM Settings before updating or uninstalling.",
-        "Windows 11 on ARM64 uses x64 emulation and is slower than supported x64 PCs."
+        "Save your work and stop the macOS runtime in WSM Settings before updating or uninstalling."
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/mxhm11cr/WSM/releases/download/v0.2.6/WSM-Setup-0.2.6.exe",
-            "hash": "73bf6480ac82cfd4bf2d0f4846e66cf7f0cef5e4c4b8addfc5293d68ee719562"
-        },
-        "arm64": {
             "url": "https://github.com/mxhm11cr/WSM/releases/download/v0.2.6/WSM-Setup-0.2.6.exe",
             "hash": "73bf6480ac82cfd4bf2d0f4846e66cf7f0cef5e4c4b8addfc5293d68ee719562"
         }
@@ -43,9 +38,6 @@
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://github.com/mxhm11cr/WSM/releases/download/v$version/WSM-Setup-$version.exe"
-            },
-            "arm64": {
                 "url": "https://github.com/mxhm11cr/WSM/releases/download/v$version/WSM-Setup-$version.exe"
             }
         },
