@@ -1,0 +1,36 @@
+{
+    "version": "4.8",
+    "description": "Microsoft .NET Framework runtime for Windows desktop applications.",
+    "homepage": "https://dotnet.microsoft.com/download/dotnet-framework",
+    "license": "Freeware",
+    "notes": [
+        "This package installs a Windows system component; removing the Scoop package does not remove the runtime."
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://download.microsoft.com/download/f/3/a/f3a6af84-da23-40a5-8d1c-49cc10c8e76f/NDP48-x86-x64-AllOS-ENU.exe",
+            "hash": "0a3a390c47e639d0f7fc65b21195fee6b7f65b066f80f70c60fab191d14b7e40"
+        },
+        "32bit": {
+            "url": "https://download.microsoft.com/download/f/3/a/f3a6af84-da23-40a5-8d1c-49cc10c8e76f/NDP48-x86-x64-AllOS-ENU.exe",
+            "hash": "0a3a390c47e639d0f7fc65b21195fee6b7f65b066f80f70c60fab191d14b7e40"
+        }
+    },
+    "installer": {
+        "script": [
+            "$release = Get-ItemPropertyValue 'HKLM:\\SOFTWARE\\Microsoft\\NET Framework Setup\\NDP\\v4\\Full' -Name Release -ErrorAction SilentlyContinue",
+            "if ($release -ge 528040) {",
+            "    info '.NET Framework 4.8 or later is already installed.'",
+            "} else {",
+            "    if (-not (is_admin)) { throw 'Run Scoop from an elevated PowerShell to install the .NET Framework system component.' }",
+            "    $setup = Start-Process -FilePath \"$dir\\$fname\" -ArgumentList @(\"/q\", \"/norestart\") -Wait -PassThru",
+            "    switch ($setup.ExitCode) {",
+            "        0 { }",
+            "        1641 { warn \"Restart Windows to finish installing .NET Framework.\" }",
+            "        3010 { warn \"Restart Windows to finish installing .NET Framework.\" }",
+            "        default { throw \".NET Framework setup failed with exit code $($setup.ExitCode).\" }",
+            "    }",
+            "}"
+        ]
+    }
+}
