@@ -1,16 +1,16 @@
 {
-    "version": "0.24.5",
+    "version": "0.24.6",
     "description": "Image editing; an open-source, clean-room reimplementation of Adobe Photoshop, rebuilt in pure Rust",
     "homepage": "https://getartcraft.com/apps/photocraft",
     "license": "MIT|Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/storytold/photocraft/releases/download/v0.24.5/photocraft-0.24.5-windows-x64.msi",
-            "hash": "d059bc56273a4c996b5aa45198a9dd56823a0e4628c8d0cf5ec93c6859794a2d"
+            "url": "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-windows-x64.msi",
+            "hash": "9a0b652b1088ef3a6f1b3fcea9db8c91bb4d6c5fa9e8a688c9e87dcbd150653d"
         },
         "arm64": {
-            "url": "https://github.com/storytold/photocraft/releases/download/v0.24.5/photocraft-0.24.5-windows-arm64.msi",
-            "hash": "8c501d747b08942b833c624e70d7c849836711d4f407842437bd4df2c887c32c"
+            "url": "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-windows-arm64.msi",
+            "hash": "dbc6fc31dd8e71fce5534af49cfb7a5b1ff531a250776840d3044e04a85e1415"
         }
     },
     "extract_dir": "PFiles64\\PhotoCraft",
