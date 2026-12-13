@@ -1,6 +1,6 @@
 {
     "##": "Checkver URL https://docs.microsoft.com/en-us/deployedge/microsoft-edge-relnote-stable-channel",
-    "version": "158.0.4370.61",
+    "version": "159.0.4402.55",
     "description": "Microsoft Edge. The chromium based Microsoft Edge browser.",
     "homepage": "https://www.microsoft.com/en-us/edge/business",
     "license": {
@@ -9,16 +9,16 @@
     },
     "architecture": {
         "64bit": {
-            "url": "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/c59768fe-8477-4787-8fcb-db3a04d957d3/MicrosoftEdgeEnterpriseX64.msi",
-            "hash": "E6F4CBA7A03701B795195FC4B8B95FC9658F71CF421E1B01580DD6ABE609C09E"
+            "url": "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/9f23c1fb-a743-4cb6-b882-100a949c53ab/MicrosoftEdgeEnterpriseX64.msi",
+            "hash": "9C8BFC0A2B32EB8843732D334FAE4DE72FB6801B5E0F8D45461D4A6244A2AB9C"
         },
         "32bit": {
-            "url": "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/dc1507b7-4ce4-4e14-816c-e427c41e4f9a/MicrosoftEdgeEnterpriseX86.msi",
-            "hash": "7A7D188C06E28825877BF9216494BA8ABC96C6403986AE22B2F88F5AC4538BF2"
+            "url": "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/2ec19790-e423-4c65-a96c-51974b7b639c/MicrosoftEdgeEnterpriseX86.msi",
+            "hash": "6C8DC2FCD7ED82D81E98129330B6A61DBD447B4C1DFA94238BFFA6D9317B84A2"
         },
         "arm64": {
-            "url": "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/cdc69062-8877-4d39-9466-c73df5f00f91/MicrosoftEdgeEnterpriseARM64.msi",
-            "hash": "DCC8D6BFFBDC120532FCF27A19AC6D85BA998523ED64FB2F8BE004F41705CD48"
+            "url": "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/1939aad3-4e1f-4936-a19f-a49eef547853/MicrosoftEdgeEnterpriseARM64.msi",
+            "hash": "4597C9C10596B91470530592111C2310E8CC5C603FF4CCA857C8A1FA548D19AB"
         }
     },
     "installer": {
