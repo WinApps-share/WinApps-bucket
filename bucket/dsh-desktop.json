@@ -1,12 +1,12 @@
 {
-    "version": "2.0.25",
+    "version": "2.0.26",
     "description": "DeepSeek Harness 第三方 Desktop",
     "homepage": "https://github.com/anywhere-labs/deepseek-harness-desktop",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/anywhere-labs/dsh-desktop/releases/download/v2.0.25-next/DSH-NEXT-2.0.25-next-x64-Setup.exe#/dl.7z",
-            "hash": "09fdb63eefa2dfb8ef2bbd224b90978ad873986ea22a994dc9d2bc90d19170aa"
+            "url": "https://github.com/anywhere-labs/dsh-desktop/releases/download/v2.0.26-next/DSH-NEXT-2.0.26-next-x64-Setup.exe#/dl.7z",
+            "hash": "73febb27ff5877d5443bc41e70d1c01fee61e53e8aa350dda6b76316a2898365"
         }
     },
     "pre_install": [
