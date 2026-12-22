@@ -4,7 +4,7 @@
     "version": "5.5.0.0",
     "license": "Proprietary",
     "url": "https://dl.todesk.com/irrigation/ToDesk_5.5.0.0.exe#/dl.7z",
-    "hash": "f1ae4693f649dffba77258f25fdd745a375c84731bde2d60cba5b3a4aac112cb",
+    "hash": "e9d08eda3261e513320fc72c7903861d7cf74e0343829efac52f9810b44b1b19",
     "pre_install": [
         "if (!(Test-Path \"$persist_dir\\config.ini\")) {",
         "    New-Item -Force -Path \"$persist_dir\\config.ini\" -ItemType File -Value \"[ConfigInfo]`nautoStart=0\" | Out-Null",
