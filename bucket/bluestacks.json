@@ -1,5 +1,5 @@
 {
-    "version": "5.22.166.1003",
+    "version": "5.22.130.1019",
     "description": "Android emulator",
     "homepage": "https://www.bluestacks.com/bluestacks-5.html",
     "license": {
@@ -8,8 +8,8 @@
     },
     "architecture": {
         "64bit": {
-            "url": "https://ak-build.bluestacks.com/public/app-player/windows/nxt/5.22.166.1003/e0cbf0a49445273dc3c94ced970fd7d4/FullInstaller/x64/BlueStacksFullInstaller_5.22.166.1003_amd64_native.exe#/setup.exe",
-            "hash": "dbe8b99d3d06f520865d7add1c8651b4841d55bef07fb04c9f2d025263adcab7"
+            "url": "https://ak-build.bluestacks.com/public/app-player/windows/nxt/5.22.130.1019/03f0020b47ac3b5affd5d7ea53661c44/FullInstaller/x64/BlueStacksFullInstaller_5.22.130.1019_amd64_native.exe#/setup.exe",
+            "hash": "695658a6b1bc138dd5a156fb5373c874941db1ab62b811f160e0c9a95e6df0c4"
         }
     },
     "installer": {
