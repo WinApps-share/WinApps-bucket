@@ -42,7 +42,7 @@ jobs:
           path: 'scoop_core'
       - name: Test ToDesk updater logic
         shell: pwsh
-        run: python -m unittest discover -s my_bucket/updater -p test_todesk_common.py -v
+        run: python -B -m unittest discover -s my_bucket/updater -p test_todesk_common.py -v
       - name: Init and Test
         shell: pwsh
         run: |
