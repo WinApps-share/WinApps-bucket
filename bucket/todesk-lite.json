@@ -10,15 +10,5 @@
             "ToDesk_Lite.exe",
             "ToDesk Lite"
         ]
-    ],
-    "checkver": {
-        "url": "https://update.todesk.com/windows/uplog.html",
-        "regex": ">([\\d.]+)</div>"
-    },
-    "autoupdate": {
-        "url": "https://newdl.todesk.com/windows/ToDesk_Lite.exe",
-        "hash": {
-            "mode": "download"
-        }
-    }
+    ]
 }

@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: '0 0 */3 * *'  # 每3天的00:00执行一次
   workflow_dispatch:
+    inputs:
+      verify_todesk_only:
+        description: 'Validate only ToDesk and Lite, without changing any manifest'
+        type: boolean
+        default: false
 
 jobs:
   run-updater:
@@ -21,25 +26,41 @@ jobs:
           python-version: '3.x'
 
       - name: Install dependencies
+        if: ${{ !inputs.verify_todesk_only }}
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
           if (Test-Path updater\requirements.txt) { pip install -r updater\requirements.txt }
 
       - name: Set up Git for commit
+        if: ${{ !inputs.verify_todesk_only }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --global pull.rebase false
           git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
 
+      - name: Validate ToDesk downloads (read-only)
+        if: ${{ inputs.verify_todesk_only }}
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          python updater/todesk/updater.py --verify-current --dry-run
+          $full = $LASTEXITCODE
+          python updater/todesk-lite/updater.py --verify-current --dry-run
+          $lite = $LASTEXITCODE
+          if ($full -ne 0 -or $lite -ne 0) { exit 1 }
+
       - name: Run updater script
+        if: ${{ !inputs.verify_todesk_only }}
         id: updater
         continue-on-error: true
+        env:
+          TODESK_VERIFY_CURRENT: ${{ github.event_name == 'workflow_dispatch' }}
         run: python updater\main.py --report "${{ runner.temp }}\updater-summary.json"
 
       - name: Write update summary
-        if: always()
+        if: ${{ always() && !inputs.verify_todesk_only }}
         shell: pwsh
         run: |
           $reportPath = "${{ runner.temp }}\updater-summary.json"

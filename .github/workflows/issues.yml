@@ -8,8 +8,30 @@ jobs:
     runs-on: windows-latest
     steps:
     - uses: actions/checkout@main
+    # The dedicated updater validates ToDesk artifacts. Do not let the generic
+    # IssueHandler automatically replace these hashes with a verification page.
+    - name: Check dedicated hash updater
+      id: dedicated_hash
+      shell: pwsh
+      run: |
+        $event = Get-Content -LiteralPath $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
+        $skip = $false
+        if ($event.issue.title -match '(?<label>\[\w+\][\s:]*)?(?<name>.+)@(?<version>.+?):\s*(?<problem>.*)$') {
+          $name = $Matches.name
+          $problem = $Matches.problem
+          if ($problem -match 'hash check') {
+            $skip = $name -in @('todesk', 'todesk-lite')
+            # The upstream action resolves the name as a file filter, so also
+            # guard wildcard titles that could resolve to a dedicated manifest.
+            if (-not $skip -and $name -match '[*?\[]') {
+              $skip = @(Get-ChildItem -LiteralPath bucket -Filter "$name.json" -File -Recurse |
+                Where-Object { $_.BaseName -in @('todesk', 'todesk-lite') }).Count -gt 0
+            }
+          }
+        }
+        "skip=$($skip.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
     - name: IssueHandler
       uses: ScoopInstaller/GithubActions@main
-      if: github.event.action == 'opened' || (github.event.action == 'labeled' && contains(github.event.issue.labels.*.name, 'verify'))
+      if: steps.dedicated_hash.outputs.skip != 'true' && (github.event.action == 'opened' || (github.event.action == 'labeled' && contains(github.event.issue.labels.*.name, 'verify')))
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

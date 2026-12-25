@@ -20,12 +20,5 @@
     "persist": [
         "Logs",
         "config.ini"
-    ],
-    "checkver": {
-        "url": "https://update.todesk.com/windows/uplog.html",
-        "regex": ">([\\d.]+)</div>"
-    },
-    "autoupdate": {
-        "url": "https://dl.todesk.com/irrigation/ToDesk_$version.exe#/dl.7z"
-    }
+    ]
 }
