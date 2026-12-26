@@ -1,12 +1,12 @@
 {
-    "version": "2.4.6",
+    "version": "2.4.7",
     "description": "User friendly sideloader",
     "homepage": "https://github.com/nab138/iloader",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/nab138/iloader/releases/download/v2.4.6/iloader-windows-x64.exe#/dl.7z",
-            "hash": "43f7f3ced0d79221527a3731ce8330ffc245b450874a9b6d5e477ccc9c01e2ad"
+            "url": "https://github.com/nab138/iloader/releases/download/v2.4.7/iloader-windows-x64.exe#/dl.7z",
+            "hash": "8705af0b010c50fcdaf2198af03382b69d61511d08c2637b48ec7973ebdb6711"
         }
     },
     "installer": {
