@@ -104,10 +104,9 @@ try {
         try {
             $manifestPath = "bucket/$name.json"
             # Compare the generated manifest to the committed one, not to checkver output.
-            $previousJson = git -C $root show "HEAD:$manifestPath"
-            if ($LASTEXITCODE -ne 0) { throw "Could not read committed manifest for $name" }
-            $previousVersion = Read-ExcavatorManifestVersion ($previousJson -join "`n")
-            $version = Read-ExcavatorManifestVersion (Get-Content (Join-Path $root $manifestPath) -Raw)
+            $previousVersion = Read-ExcavatorManifestVersion (Read-CommittedExcavatorManifest $root $manifestPath)
+            $candidateJson = ConvertFrom-ExcavatorUtf8 ([System.IO.File]::ReadAllBytes((Join-Path $root $manifestPath)))
+            $version = Read-ExcavatorManifestVersion $candidateJson
             Assert-ExcavatorVersionNotDowngraded -PreviousVersion $previousVersion -CandidateVersion $version
 
             git -C $root add -- $manifestPath

@@ -47,6 +47,10 @@ Describe 'Excavator version guard with the actual Scoop comparator' {
         (Read-ExcavatorManifestVersion ([string][char]0xFEFF + '{"version":"1.2.3"}')) | Should -Be '1.2.3'
     }
 
+    It 'rejects invalid UTF-8 before parsing the manifest' {
+        { ConvertFrom-ExcavatorUtf8 ([byte[]]@(0xFF, 0xFE)) } | Should -Throw '*Invalid manifest UTF-8*'
+    }
+
     It 'rejects missing, non-string and malformed manifest versions' -TestCases @(
         @{ json = '{}' }
         @{ json = '{"version":null}' }
@@ -82,9 +86,11 @@ Describe 'Excavator wrapper isolated end-to-end' {
 
         $originalVersions = @{ blocked = '5.22.166.1003'; bad = '1.0'; hash = '1.2.3'; upgrade = '1.30.0' }
         $originalBytes = @{}
+        $description = 'Fixture ' + [char]0x4E2D + [char]0x6587
         foreach ($app in $originalVersions.Keys) {
             $file = "$work/bucket/$app.json"
-            @{ version = $originalVersions[$app]; hash = 'old'; checkver = 'github' } | ConvertTo-Json | Set-Content $file -Encoding utf8
+            $json = @{ version = $originalVersions[$app]; hash = 'old'; description = $description; checkver = 'github' } | ConvertTo-Json
+            [System.IO.File]::WriteAllText($file, $json, [System.Text.UTF8Encoding]::new($app -in @('blocked', 'hash')))
             $originalBytes[$app] = (Get-FileHash -Path $file -Algorithm SHA256).Hash
         }
 
@@ -97,7 +103,8 @@ foreach ($name in $versions.Keys) {
     Write-Host "${name}: $($versions[$name]) (scoop version is $($manifest.version)) autoupdate available"
     $manifest.version = $versions[$name]
     $manifest.hash = 'new'
-    $manifest | ConvertTo-Json | Set-Content $file -Encoding utf8
+    $json = $manifest | ConvertTo-Json
+    [System.IO.File]::WriteAllText($file, $json, [System.Text.UTF8Encoding]::new($name -in @('bad', 'upgrade')))
 }
 '@ | Set-Content "$fakeScoop/bin/checkver.ps1" -Encoding utf8
 
@@ -110,6 +117,10 @@ foreach ($name in $versions.Keys) {
         & git -C $work add .
         & git -C $work commit -q -m 'Fixture baseline'
         $LASTEXITCODE | Should -Be 0
+        foreach ($app in $originalVersions.Keys) {
+            $committed = Read-CommittedExcavatorManifest $work "bucket/$app.json"
+            (ConvertFrom-Json ($committed.TrimStart([char]0xFEFF))).description | Should -Be $description
+        }
         & git -C $work remote add origin $remote
         & git -C $work push -q -u origin master
         $LASTEXITCODE | Should -Be 0
@@ -149,6 +160,7 @@ foreach ($name in $versions.Keys) {
         }
         (Get-Content "$work/bucket/hash.json" -Raw | ConvertFrom-Json).hash | Should -Be 'new'
         (Get-Content "$work/bucket/upgrade.json" -Raw | ConvertFrom-Json).version | Should -Be '2.0.0-dev'
+        (Get-Content "$work/bucket/upgrade.json" -Raw | ConvertFrom-Json).description | Should -Be $description
         (& git -C $work status --porcelain) | Should -BeNullOrEmpty
         (& git -C $work rev-list --count HEAD) | Should -Be '3'
         (& git -C $work rev-parse HEAD) | Should -Be (& git --git-dir=$remote rev-parse refs/heads/master)
