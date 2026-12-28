@@ -119,9 +119,20 @@ foreach ($name in $versions.Keys) {
         try {
             $env:SCOOP_HOME = $fakeScoop
             $env:RUNNER_TEMP = $TestDrive
-            $output = & pwsh -NoProfile -File "$work/bin/run-excavator.ps1" -ActionPath $fakeAction -ReportPath $reportPath 2>&1
-            $LASTEXITCODE | Should -Be 0
-            ($output -join "`n") | Should -Match 'Downgrade blocked'
+            # Git writes successful push progress to stderr. Windows PowerShell
+            # 5.1 turns redirected native stderr into RemoteException when
+            # ErrorActionPreference is Stop. Redirect the child process to files
+            # instead and assert its actual exit code independently of stderr.
+            $stdoutPath = Join-Path $TestDrive 'wrapper.stdout.log'
+            $stderrPath = Join-Path $TestDrive 'wrapper.stderr.log'
+            $pwshPath = (Get-Command pwsh -CommandType Application -ErrorAction Stop | Select-Object -First 1).Path
+            $arguments = '-NoProfile -NonInteractive -File "{0}" -ActionPath "{1}" -ReportPath "{2}"' -f `
+                (Join-Path $work 'bin/run-excavator.ps1'), $fakeAction, $reportPath
+            $process = Start-Process -FilePath $pwshPath -ArgumentList $arguments -Wait -PassThru `
+                -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
+            $output = (Get-Content $stdoutPath -Raw) + "`n" + (Get-Content $stderrPath -Raw)
+            $process.ExitCode | Should -Be 0 -Because $output
+            $output | Should -Match 'Downgrade blocked'
         }
         finally {
             $env:SCOOP_HOME = $savedScoopHome
