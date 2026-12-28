@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -51,6 +52,42 @@ def read_version(name):
     except Exception as error:
         print(f"读取 {json_file} 失败: {error}")
         return None
+
+
+def read_committed_version(name):
+    """Read the published baseline, not a possibly rewritten working copy."""
+    result = subprocess.run(
+        ["git", "show", f"HEAD:bucket/{name}.json"],
+        cwd=ROOT_DIR,
+        check=True,
+        capture_output=True,
+        encoding="utf-8-sig",
+    )
+    return json.loads(result.stdout).get("version")
+
+
+def validate_version_change(current, candidate):
+    """Reject downgrades, using Scoop's ordering for dotted numeric versions.
+
+    The current custom updaters (Edge and iTunes) use dotted numeric versions.
+    Compare their components as integers; a longer otherwise identical tuple
+    is newer, as in Scoop Compare-Version. Identical version strings may still
+    update hashes/metadata. Other changed version formats require manual review
+    rather than guessing at their ordering.
+    """
+    if not all(isinstance(v, str) and v.strip() and v == v.strip() for v in (current, candidate)):
+        raise ValueError("无法核对版本：旧版本或候选版本缺失/无效")
+    if current == candidate:
+        return
+    if not all(re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", v) for v in (current, candidate)):
+        raise ValueError(f"无法可靠比较版本：{current} -> {candidate}，需要人工复核")
+    old_parts = tuple(int(part) for part in current.split("."))
+    new_parts = tuple(int(part) for part in candidate.split("."))
+    # Scoop converts number components to signed 64-bit integers.
+    if any(part > (1 << 63) - 1 for part in old_parts + new_parts):
+        raise ValueError(f"版本数值超出可靠比较范围：{current} -> {candidate}")
+    if new_parts < old_parts:
+        raise ValueError(f"阻止自动降级：{current} -> {candidate}")
 
 
 def discover_updaters():
@@ -106,7 +143,8 @@ def main():
                 paths = changed_paths(name)
                 version = read_version(name)
                 if paths:
-                    commit_message = f'{name}: Update to version {version or "unknown"}'
+                    validate_version_change(read_committed_version(name), version)
+                    commit_message = f'{name}: Update to version {version}'
                     run(["git", "add", "--", *paths])
                     run(["git", "commit", "-m", commit_message, "--", *paths])
 

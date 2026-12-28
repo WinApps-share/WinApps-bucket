@@ -14,6 +14,7 @@ $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $bucket = Join-Path $root 'bucket'
 $results = @()
 $exitCode = 0
+$failureReasons = @{}
 
 # Excavator only checks manifests that define checkver.
 $manifestNames = @(
@@ -28,6 +29,10 @@ try {
     Import-Module (Join-Path $ActionPath 'src/Helpers.psm1') -Force
     Install-Scoop
     Initialize-NeededConfiguration
+
+    # Use the exact version comparator installed for this Excavator run.
+    . (Join-Path $env:SCOOP_HOME "lib/versions.ps1")
+    . (Join-Path $PSScriptRoot "excavator-version-guard.ps1")
 
     # Scoop's batch error helper prints "$App" ("*") rather than the current
     # manifest, and autoupdate exceptions omit the name. Patch only the runner's
@@ -98,10 +103,12 @@ try {
     foreach ($name in $changedNames) {
         try {
             $manifestPath = "bucket/$name.json"
-            $versionLine = Select-String -Path (Join-Path $root $manifestPath) `
-                -Pattern '"version"\s*:\s*"(?<version>[^"]+)"' |
-                Select-Object -First 1
-            $version = if ($versionLine) { $versionLine.Matches[0].Groups['version'].Value } else { 'unknown' }
+            # Compare the generated manifest to the committed one, not to checkver output.
+            $previousJson = git -C $root show "HEAD:$manifestPath"
+            if ($LASTEXITCODE -ne 0) { throw "Could not read committed manifest for $name" }
+            $previousVersion = Read-ExcavatorManifestVersion ($previousJson -join "`n")
+            $version = Read-ExcavatorManifestVersion (Get-Content (Join-Path $root $manifestPath) -Raw)
+            Assert-ExcavatorVersionNotDowngraded -PreviousVersion $previousVersion -CandidateVersion $version
 
             git -C $root add -- $manifestPath
             if ($LASTEXITCODE -ne 0) { throw "git add failed for $name" }
@@ -110,18 +117,22 @@ try {
             [void]$updatedNames.Add($name)
         }
         catch {
-            Write-Host "::warning title=$name 提交失败::$($_.Exception.Message)"
+            Write-Host "::warning title=$name 提交前校验或提交失败::$($_.Exception.Message)"
             [void]$failedNames.Add($name)
+            $failureReasons[$name] = $_.Exception.Message
             git -C $root restore --staged --worktree -- "bucket/$name.json"
+            if ($LASTEXITCODE -ne 0) { throw "Failed to restore bucket/$name.json" }
         }
     }
 
     foreach ($name in $manifestNames) {
-        $results += [ordered]@{
+        $result = [ordered]@{
             name = $name
             status = if ($failedNames.Contains($name)) { 'failed' } else { 'success' }
             updated = $updatedNames.Contains($name)
         }
+        if ($failureReasons.ContainsKey($name)) { $result.error = $failureReasons[$name] }
+        $results += $result
     }
 
     if ($checkExitCode -ne 0) {

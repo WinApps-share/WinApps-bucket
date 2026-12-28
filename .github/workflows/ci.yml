@@ -46,3 +46,7 @@ jobs:
           $env:SCOOP_HOME="$(Convert-Path '.\scoop_core')"
           .\scoop_core\test\bin\init.ps1
           .\my_bucket\bin\test.ps1
+      - name: Test Python updater downgrade guard
+        shell: pwsh
+        working-directory: my_bucket
+        run: python -B -m unittest discover -s tests -p test_updater_downgrade.py -v
